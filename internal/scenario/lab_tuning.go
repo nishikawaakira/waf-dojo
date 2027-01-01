@@ -451,8 +451,8 @@ func registerLabTuning() {
 			w.Not(w.StartsWith("/api/stream", w.UriPath(), w.Lowercase)),
 		)),
 		SolutionNote: []Text{
-			T("Transfer-Encoding ヘッダーが「存在する」リクエストをブロックします (Inspect: Single header = transfer-encoding、Match type: Size greater than or equal to 0)。chunked のリクエストは必ずこのヘッダーを持つので、サイズや中身を見なくても確実に捕まえられます。",
-				"Block requests where the Transfer-Encoding header is present (Inspect: Single header = transfer-encoding, Match type: Size greater than or equal to 0). Chunked requests always carry this header, so you catch them reliably without looking at size or content."),
+			T("Transfer-Encoding ヘッダーが「存在する」リクエストをブロックします (検査: 単一ヘッダー = transfer-encoding、一致: Size greater than or equal to 0)。chunked のリクエストは必ずこのヘッダーを持つので、サイズや中身を見なくても確実に捕まえられます。",
+				"Block requests where the Transfer-Encoding header is present (Inspect: Single header = transfer-encoding, Match: Size greater than or equal to 0). Chunked requests always carry this header, so you catch them reliably without looking at size or content."),
 			T("正規に chunked を使う POST /api/stream は AND NOT で例外にします。普通のアップロード (POST /upload) は Content-Length で送られるのでこのルールには当たらず、そのまま通ります。",
 				"Exempt POST /api/stream, which legitimately uses chunked, with AND NOT. Normal uploads (POST /upload) are sent with Content-Length, so they don't match this rule and pass."),
 			T("より確実なのは、ALB の前に CloudFront を置き、CloudFront に WAF を付けることです。CloudFront が Body を整えて渡すため、chunked でも本来の大きさで判定され、サイズ判定がそのまま効きます。",

@@ -106,7 +106,7 @@ mkdir -p /tmp/rules && WAFDY_EXPORT_RULES=/tmp/rules go test -run TestExportLabR
 for f in /tmp/rules/*.json; do aws wafv2 check-capacity --scope REGIONAL --cli-binary-format raw-in-base64-out --rules file://$f; done
 ```
 
-The Core rule set used in Level 4 alone consumes 700 WCU. The lab model answers add up to about 1,000 WCU, which together with tutorial and game rules approaches the Web ACL limit (1,500 WCU by default). Deleting the rules of challenges you have mastered keeps your records.
+The Core rule set used in Level 4 alone consumes 700 WCU. The lab model answers add up to about 1,000 WCU, which together with tutorial and game rules approaches the WCU a Web ACL can use at no extra charge (1,500 WCU). From February 1, 2027, there is no WCU charge, and a Web ACL can use up to 2,500 WCU by default; for more, request a quota increase in Service Quotas. (The AWS WAF developer guide and console show a maximum of 5,000 WCU, so the default quota and the maximum are different numbers.) Deleting the rules of challenges you have mastered keeps your records.
 
 The Level 4 managed rules are reproduced in the evaluator from AWS's published rule descriptions (the actual contents are not public, so it is not an exact reproduction). Rule and label names have been confirmed against the real ones with AWS's DescribeManagedRuleGroup API.
 
@@ -231,9 +231,10 @@ Web ACL rules added in the console are deleted together with the Web ACL. Delete
 The main costs incurred even when idle are the two below. Run `make destroy` when you are done.
 
 - ALB: about $0.0243 per hour per ALB + LCU
-- AWS WAF: $5 per Web ACL per month + $1 per rule per month (prorated hourly) + $0.60 per million requests
+- AWS WAF (through January 31, 2027): $5 per Web ACL per month + $1 per rule per month (prorated hourly) + $0.60 per million requests
+- AWS WAF (from February 1, 2027): $0.01 per hour per protected resource (about $7.30 per month per ALB or CloudFront distribution) + $0.60 per million requests. There are no Web ACL or rule charges.
 
-Lambda, DynamoDB, and CloudWatch Logs cost little at learning-scale usage. Paid managed rules such as Bot Control incur extra charges.
+Lambda, DynamoDB, and CloudWatch Logs cost little at learning-scale usage. Paid managed rules such as Bot Control incur extra charges (from February 1, 2027, Bot Control's common protections have no extra charge, and advanced protections cost an extra $5.00 per million requests).
 
 ## Notes
 

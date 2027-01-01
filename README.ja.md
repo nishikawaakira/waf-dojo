@@ -106,7 +106,7 @@ mkdir -p /tmp/rules && WAFDY_EXPORT_RULES=/tmp/rules go test -run TestExportLabR
 for f in /tmp/rules/*.json; do aws wafv2 check-capacity --scope REGIONAL --cli-binary-format raw-in-base64-out --rules file://$f; done
 ```
 
-Level 4 で使う Core rule set だけで 700 WCU を使います。ラボの模範解答の WCU を合計すると約 1,000 になり、チュートリアルやゲームのルールと合わせると Web ACL の上限 (既定 1,500 WCU) に近づきます。こなした問題のルールは削除しても記録は残ります。
+Level 4 で使う Core rule set だけで 700 WCU を使います。ラボの模範解答の WCU を合計すると約 1,000 になり、チュートリアルやゲームのルールと合わせると Web ACL で追加料金なしに使える WCU (1,500) に近づきます。2027 年 2 月 1 日からは WCU の追加料金がなくなり、1 つの Web ACL で既定で 2,500 WCU まで使えます。それ以上が必要なら Service Quotas で上限の引き上げを申請します (AWS WAF の開発者ガイドとコンソールでは最大 5,000 WCU と表示されるので、既定の上限と最大値は別の数字です)。こなした問題のルールは削除しても記録は残ります。
 
 Level 4 のマネージドルールは、AWS が公開しているルールの説明に沿って評価器で再現しています（中身は非公開なので完全な再現ではありません）。ルール名とラベル名は、AWS の DescribeManagedRuleGroup API で本物と一致することを確認しています。
 
@@ -231,9 +231,10 @@ Web ACL のルールはコンソールで足したものですが、Web ACL と�
 使っていないときもかかるのは主に次の 2 つです。遊び終わったら `make destroy` してください。
 
 - ALB: 1 台あたり 1 時間 約 $0.0243 + LCU
-- AWS WAF: Web ACL 1 つあたり月 $5 + ルール 1 つあたり月 $1（時間割）+ リクエスト 100 万件あたり $0.60
+- AWS WAF（2027 年 1 月 31 日まで）: Web ACL 1 つあたり月 $5 + ルール 1 つあたり月 $1（時間割）+ リクエスト 100 万件あたり $0.60
+- AWS WAF（2027 年 2 月 1 日から）: 保護するリソース 1 つあたり 1 時間 $0.01（ALB や CloudFront 1 つにつき月 約 $7.30）+ リクエスト 100 万件あたり $0.60。Web ACL やルールごとの料金はなくなります。
 
-Lambda・DynamoDB・CloudWatch Logs は学習で使う程度なら少額です。Bot Control などの有料マネージドルールを入れると追加料金がかかります。
+Lambda・DynamoDB・CloudWatch Logs は学習で使う程度なら少額です。Bot Control などの有料マネージドルールを入れると追加料金がかかります（2027 年 2 月 1 日からは、Bot Control の共通の保護は追加料金なし、高度な保護はリクエスト 100 万件あたり $5.00 の追加）。
 
 ## 注意
 

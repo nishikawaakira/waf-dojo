@@ -19,12 +19,12 @@ var crsLesson = []Text{
 		"【The standard fix for managed-rule false positives】Removing the whole rule group or setting it to Count drops all of its protection. The standard approach is to override only the one rule that over-blocks to Count, then use the label that rule adds to re-block everything except your exception with your own rule."),
 	T("【ラベルとは】マネージドルールは一致したリクエストに awswaf:managed:aws:core-rule-set:SizeRestrictions_Body のようなラベルを付けます。Count に上書きしても、ラベルは付きます。後ろのルールで「ラベル一致 (Label match)」ステートメントを使うと、このラベルを条件にできます。",
 		"【What labels are】Managed rules add labels such as awswaf:managed:aws:core-rule-set:SizeRestrictions_Body to matching requests. Labels are still added when a rule is overridden to Count. A later rule can use a \"Label match\" statement to make that label a condition."),
-	T("【順番が大切】ラベルは、そのラベルを付けるルールより後 (優先度の数字が大きい) のルールでしか見えません。ラベルを使うルールは、マネージドルールグループより下に置きます。新しいルール管理画面では、行のチェックボックスを選んで「Actions」→「Rule order」で動かすか、Priority 欄の鉛筆アイコンで数字を直し、「Save changes」→「Confirm」で確定します。",
-		"【Order matters】A label is only visible to rules evaluated after the rule that adds it (with a larger priority number). Place the rule that uses the label below the managed rule group. In the new rule management experience, select a rule's check box and use \"Actions\" → \"Rule order\", or edit the number with the pencil icon in the Priority column, then choose \"Save changes\" → \"Confirm\"."),
-	T("【この問題での操作】Web ACL に「Core rule set」(AWSManagedRulesCommonRuleSet) を追加し、ルールグループの編集画面 (新しいルール管理画面では、行のチェックボックスを選んで「Actions」→「Edit」) で該当ルールの「Override rule action」を Count にします。その下に、ラベル一致を使うカスタムルールを作ります。",
-		"【How to do it here】Add the \"Core rule set\" (AWSManagedRulesCommonRuleSet) to your web ACL, and in the rule group's edit screen (in the new rule management experience, select its check box and choose \"Actions\" → \"Edit\") set the relevant rule's \"Override rule action\" to Count. Below it, create a custom rule that uses a label match."),
-	T("【注意】Core rule set だけで 700 WCU を使います (Web ACL の上限は既定 1,500)。追加できないときは、こなした問題のルールを先に削除しましょう。また Core rule set はほかの問題の通信にも効くので、この問題をこなしたら外すか見直しましょう。",
-		"【Note】The Core rule set alone uses 700 WCUs (a web ACL's limit is 1,500 by default). If you can't add it, delete the rules for problems you've already mastered first. The Core rule set also affects traffic in other problems, so remove or revisit it once you've mastered this one."),
+	T("【順番が大切】ラベルは、そのラベルを付けるルールより後 (優先度の数字が大きい) のルールでしか見えません。ラベルを使うルールは、マネージドルールグループより下に置きます。ルールを追加するときは「優先度」を既定の「最後のルールの後」にすれば下に入ります。あとから動かすときは、「ルール」画面で行のチェックボックスを選んで「アクション」(Actions) から順番を変えるか、「優先度」欄の鉛筆アイコンで数字を直して確定します。",
+		"【Order matters】A label is only visible to rules evaluated after the rule that adds it (with a larger priority number). Place the rule that uses the label below the managed rule group. When adding a rule, the default priority, \"After the last rule\", puts it at the bottom. To move it later, select its check box on the \"Rules\" page and change the order from \"Actions\", or edit the number with the pencil icon in the \"Priority\" column and confirm."),
+	T("【この問題での操作】「ルールを追加」で「AWS マネージドルールグループ」の「Core rule set」(AWSManagedRulesCommonRuleSet) を選び、「マネージドルールグループの設定」の「ルールオーバーライド」(Rule overrides) で、該当ルールのアクションを Block から Count に変えて追加します (追加したあとは、「ルール」画面で行のチェックボックスを選び「アクション」から編集できます)。その下に、ラベル一致を使うカスタムルールを作ります。",
+		"【How to do it here】Choose \"Add rule\", pick \"Core rule set\" (AWSManagedRulesCommonRuleSet) under \"AWS-managed rule group\", and in the managed rule group settings, use \"Rule overrides\" to change the relevant rule's action from Block to Count before adding it (afterwards, you can edit it from \"Actions\" by selecting its check box on the \"Rules\" page). Below it, create a custom rule that uses a label match."),
+	T("【注意】Core rule set だけで 700 WCU を使います (Web ACL で追加料金なしに使える WCU は 1,500 まで。2027 年 2 月からは WCU の追加料金がなくなり、既定で 2,500 まで)。WCU が足りないときは、こなした問題のルールを先に削除しましょう。また Core rule set はほかの問題の通信にも効くので、この問題をこなしたら外すか見直しましょう。",
+		"【Note】The Core rule set alone uses 700 WCUs (a web ACL can use up to 1,500 WCUs at no extra charge; from February 2027, there's no WCU charge and the default limit is 2,500). If you're short on WCUs, delete the rules for problems you've already mastered first. The Core rule set also affects traffic in other problems, so remove or revisit it once you've mastered this one."),
 }
 
 func randomText(r *rand.Rand, n int) string {
@@ -63,8 +63,8 @@ func registerLabTuning() {
 		Conditions: []Text{
 			T("正規のレポートは最大 50 KB です。",
 				"Legitimate reports are at most 50 KB."),
-			T("CloudFront に付けた WAF は、既定では Body の先頭 16 KB までしか検査しません。Web ACL の設定で、検査する大きさを 32 KB・48 KB・64 KB に増やせます (16 KB を超える分は追加料金がかかります)。",
-				"WAF on CloudFront inspects only the first 16 KB of the body by default. The web ACL setting can raise it to 32, 48, or 64 KB (inspection beyond 16 KB costs extra)."),
+			T("CloudFront に付けた WAF は、既定では Body の先頭 16 KB までしか検査しません。Web ACL の設定で、検査する大きさを 32 KB・48 KB・64 KB に増やせます (2027 年 1 月までは 16 KB を超える分に追加料金がかかります。2 月からは追加料金なし)。",
+				"WAF on CloudFront inspects only the first 16 KB of the body by default. The web ACL setting can raise it to 32, 48, or 64 KB (through January 2027, inspection beyond 16 KB costs extra; from February 2027, there's no extra charge)."),
 		},
 		Lesson: []Text{
 			T("【検査上限の変え方】WAF コンソールで、リージョンを「Global (CloudFront)」にして {acl} を開き、Web ACL の設定にある「Request body size limit」(CloudFront 用) を 64 KB にします。API では、Web ACL の AssociationConfig の RequestBody で DefaultSizeInspectionLimit を KB_64 にします。",
@@ -108,8 +108,8 @@ func registerLabTuning() {
 				"Raise the web ACL's body inspection limit to 64 KB (\"Web ACL settings\" above) and set the XSS rule's Oversize handling to MATCH. Legitimate reports up to 50 KB are inspected in full and pass, XSS hidden after 20 or 45 KB is found, and bodies over 64 KB are blocked by MATCH."),
 			T("Oversize handling を CONTINUE のままにすると、64 KB にしても 70 KB の後ろに隠した XSS はすり抜けます。上限を上げることと、上限を超えたものを止めることは、セットで考えます。",
 				"If Oversize handling stays at CONTINUE, XSS hidden after 70 KB still slips through even at 64 KB. Raising the limit and blocking what exceeds it go together."),
-			T("16 KB を超える検査には追加料金がかかります。どこまで上げるかは、正規の通信の大きさと費用のバランスで決めます。",
-				"Inspecting beyond 16 KB costs extra. Decide how far to raise it by balancing the size of legitimate traffic against the cost."),
+			T("2027 年 1 月までは、16 KB を超える検査に追加料金がかかります (2 月からは追加料金なし)。上限は、正規の通信の大きさに合わせて決めます。",
+				"Through January 2027, inspecting beyond 16 KB costs extra (from February 2027, there's no extra charge). Set the limit to fit the size of legitimate traffic."),
 		},
 		Pitfall: w.Block("pitfall-cloudfront-16kb", w.Regex(bodyXSS, w.BodyFieldOversize("MATCH"), w.URLDecode, w.HTMLEntityDecode, w.Lowercase)),
 		PitfallNote: []Text{
@@ -141,8 +141,8 @@ func registerLabTuning() {
 			T("【Body の検査上限】WAF がリクエストの Body をどこまで検査できるかは、WAF を付けるサービスによって違います。上限を超えた部分は WAF に渡されず、検査されません。",
 				"【Body inspection limits】How much of a request body WAF can inspect depends on the service the web ACL is attached to. Anything beyond the limit isn't passed to WAF and isn't inspected."),
 			T("・ALB、AppSync: 8 KB で固定 (増やせない)", "• ALB, AppSync: fixed at 8 KB (cannot be increased)"),
-			T("・CloudFront、API Gateway、Cognito、App Runner、Verified Access: 既定は 16 KB。Web ACL の設定で 32 KB・48 KB・64 KB まで増やせる (16 KB を超える分は追加料金がかかる)",
-				"• CloudFront, API Gateway, Cognito, App Runner, Verified Access: 16 KB by default, and the web ACL setting can raise it to 32, 48, or 64 KB (inspection beyond 16 KB costs extra)"),
+			T("・CloudFront、API Gateway、Cognito、App Runner、Verified Access: 既定は 16 KB。Web ACL の設定で 32 KB・48 KB・64 KB まで増やせる (2027 年 1 月までは 16 KB を超える分に追加料金がかかる。2 月からは追加料金なし)",
+				"• CloudFront, API Gateway, Cognito, App Runner, Verified Access: 16 KB by default, and the web ACL setting can raise it to 32, 48, or 64 KB (through January 2027, inspection beyond 16 KB costs extra; from February 2027, there's no extra charge)"),
 			T("・ヘッダーと Cookie も、どのサービスでも先頭の 8 KB (または 200 個) までしか検査できない",
 				"• Headers and cookies can only be inspected up to the first 8 KB (or 200 entries) on every service"),
 			T("【Oversize handling】Body・JSON Body・ヘッダー・Cookie を検査するルールでは、上限を超えたときの扱いを選びます。CONTINUE は「検査できた先頭の部分だけで判定する」、MATCH は「上限を超えたら、それだけで一致したとみなす」、NO_MATCH は「上限を超えたら一致しないとみなす」です。",
@@ -182,7 +182,7 @@ func registerLabTuning() {
 				"Setting the body's Oversize handling to MATCH makes any body over 8 KB match the rule on its own. Whatever is hidden after 8 KB gets blocked."),
 			T("MATCH は大きな Body をすべて止めるので、大きな Body が正規に必要な /upload は AND NOT で例外にします。/upload の 8 KB より後ろは WAF では検査できないので、アップロードされたファイルはアプリ側でも検査しましょう。",
 				"MATCH blocks every large body, so exempt /upload, which legitimately needs large bodies, with AND NOT. WAF can't inspect /upload beyond 8 KB, so scan uploaded files in the app as well."),
-			T("コンソールの「Contains XSS injection attacks」(XSS 一致) でも、同じ Oversize handling の設定ができます。",
+			T("コンソールの「XSS インジェクション攻撃を含む」(Contains XSS injection attacks) でも、同じ Oversize handling の設定ができます。",
 				"The console's \"Contains XSS injection attacks\" (XSS match) has the same Oversize handling setting."),
 		},
 		Pitfall: w.Block("pitfall-body-8kb", w.And(

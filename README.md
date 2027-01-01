@@ -53,7 +53,7 @@ Browser ── Lambda Function URL (gameapi: UI + API)                      │
 | ID | Topic | What you learn |
 |---|---|---|
 | tutorial-1-sqli | SQL injection | Managed rule groups |
-| tutorial-2-xss | XSS in the review form | Custom rules (Rule builder), body inspection, text transformations |
+| tutorial-2-xss | XSS in the review form | Custom rules, body inspection, text transformations |
 | tutorial-3-ipset | IPs on a threat list | IP sets, CIDR, X-Forwarded-For |
 | tutorial-4-useragent | Vulnerability scanners | String match on headers, OR statements, lowercase transformation |
 | tutorial-5-ratelimit | Floods from a single IP | Rate-based rules, aggregation keys |
@@ -74,7 +74,7 @@ Rules you created in the tutorials stay in place, so in game mode they sometimes
 
 ### Vulnerability labs (43 challenges, no steps)
 
-Each challenge reads: "A new vulnerability is out. It can be blocked under these conditions. Write the rule." The goal is to be able to write your own rules whenever a new vulnerability appears. After one attempt you can see the model-answer rule JSON (ready to paste into the console's Rule JSON editor) and an explanation. Many Level 2 and 3 challenges also include a "common pitfall" rule and why it fails.
+Each challenge reads: "A new vulnerability is out. It can be blocked under these conditions. Write the rule." The goal is to be able to write your own rules whenever a new vulnerability appears. After one attempt you can see the model-answer rule JSON (ready to paste into the console's JSON editor) and an explanation. Many Level 2 and 3 challenges also include a "common pitfall" rule and why it fails.
 
 | Level | Content | Challenges |
 |---|---|---|
